@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey Data Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Playfair+Display:wght@700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: #1a202c;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: #718096;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            background: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            color: #4a5568;
+        }
+        
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .content-panel {
+            display: none;
+        }
+        
+        .content-panel.active {
+            display: block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 5px solid #667eea;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-card .label {
+            font-size: 1rem;
+            color: #4a5568;
+            font-weight: 500;
+        }
+        
+        .reliability-section {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            margin-bottom: 2rem;
+        }
+        
+        .reliability-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #2d3748;
+            font-weight: 700;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+        
+        .construct-group {
+            margin-bottom: 2rem;
+        }
+        
+        .construct-group h3 {
+            font-size: 1.3rem;
+            color: #4a5568;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .construct-group h3::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+        }
+        
+        .construct-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 1rem;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: #f7fafc;
+            border-radius: 10px;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        
+        .construct-item:hover {
+            background: #edf2f7;
+            transform: translateX(5px);
+        }
+        
+        .construct-item.header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .construct-item .name {
+            font-weight: 500;
+            color: #2d3748;
+        }
+        
+        .construct-item .items {
+            text-align: center;
+            color: #718096;
+            font-weight: 500;
+        }
+        
+        .construct-item .alpha {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #667eea;
+        }
+        
+        .badge {
+            text-align: center;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+        
+        .badge.excellent {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+        
+        .badge.good {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+        }
+        
+        .badge.acceptable {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            color: white;
+        }
+        
+        .table-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            overflow-x: auto;
+        }
+        
+        .table-container h2 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #2d3748;
+            font-weight: 700;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+        }
+        
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        tbody tr:hover {
+            background: #f7fafc;
+            transform: scale(1.01);
+        }
+        
+        .legend {
+            background: #f7fafc;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+            border-left: 4px solid #667eea;
+        }
+        
+        .legend h4 {
+            font-size: 1.1rem;
+            color: #2d3748;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .legend-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .legend-item .range {
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-card h3 {
+            font-size: 1.2rem;
+            color: #2d3748;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .bar {
+            margin-bottom: 1rem;
+        }
+        
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .bar-bg {
+            width: 100%;
+            height: 30px;
+            background: #e2e8f0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.5rem;
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Reliability Analysis Dashboard</h1>
+            <p>Comprehensive Survey Data Visualization &amp; Statistics</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('overview')">Overview</button>
+            <button class="tab-button" onclick="showTab('reliability')">Reliability Analysis</button>
+            <button class="tab-button" onclick="showTab('demographics')">Demographics</button>
+            <button class="tab-button" onclick="showTab('responses')">Response Statistics</button>
+        </div>
+        
+        <div id="overview" class="content-panel active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Participants</h3>
+                    <div class="value">30</div>
+                    <div class="label">Survey Respondents</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Average Age</h3>
+                    <div class="value">39.7</div>
+                    <div class="label">Years Old</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Female Teachers</h3>
+                    <div class="value">53.3%</div>
+                    <div class="label">16 Respondents</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Male Teachers</h3>
+                    <div class="value">46.7%</div>
+                    <div class="label">14 Respondents</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Overall DSE</h3>
+                    <div class="value">0.974</div>
+                    <div class="label">Cronbach's Alpha - Excellent</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Overall TPACK</h3>
+                    <div class="value">0.989</div>
+                    <div class="label">Cronbach's Alpha - Excellent</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Overall AL</h3>
+                    <div class="value">0.985</div>
+                    <div class="label">Cronbach's Alpha - Excellent</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Permanent Staff</h3>
+                    <div class="value">93.3%</div>
+                    <div class="label">28 Teachers</div>
+                </div>
+            </div>
+            
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h3>Experience Distribution</h3>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>8-15 years</span>
+                            <span>23.3%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 23.3%;"></div>
+                        </div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>24-30 years</span>
+                            <span>10.0%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 10%;"></div>
+                        </div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>0-3 years</span>
+                            <span>6.7%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 6.7%;"></div>
+                        </div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>4-7 years</span>
+                            <span>3.3%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 3.3%;"></div>
+                        </div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>16-23 years</span>
+                            <span>3.3%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 3.3%;"></div>
+                        </div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>31+ years</span>
+                            <span>3.3%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 3.3%;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>School Type Distribution</h3>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>Public School</span>
+                            <span>93.3%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 93.3%;">28</div>
+                        </div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>Private School</span>
+                            <span>6.7%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 6.7%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="reliability" class="content-panel">
+            <div class="reliability-section">
+                <h2>Reliability Analysis Summary</h2>
+                
+                <div class="construct-group">
+                    <h3>Digital Self-Efficacy (DSE)</h3>
+                    <div class="construct-item header">
+                        <div>Construct</div>
+                        <div>Items</div>
+                        <div>Cronbach α</div>
+                        <div>Interpretation</div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Information &amp; Data Literacy</div>
+                        <div class="items">5</div>
+                        <div class="alpha">0.889</div>
+                        <div><span class="badge good">Good</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Communication &amp; Collaboration</div>
+                        <div class="items">6</div>
+                        <div class="alpha">0.874</div>
+                        <div><span class="badge good">Good</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Digital Content Creation</div>
+                        <div class="items">7</div>
+                        <div class="alpha">0.920</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Safety</div>
+                        <div class="items">8</div>
+                        <div class="alpha">0.972</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Problem-Solving</div>
+                        <div class="items">7</div>
+                        <div class="alpha">0.964</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item" style="background: #667eea; color: white; font-weight: 700;">
+                        <div>DSE Full Scale</div>
+                        <div>33</div>
+                        <div>0.974</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                </div>
+                
+                <div class="construct-group">
+                    <h3>Technological Pedagogical Content Knowledge (TPACK)</h3>
+                    <div class="construct-item header">
+                        <div>Construct</div>
+                        <div>Items</div>
+                        <div>Cronbach α</div>
+                        <div>Interpretation</div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Technological Knowledge (TK)</div>
+                        <div class="items">9</div>
+                        <div class="alpha">0.951</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Content Knowledge (CK)</div>
+                        <div class="items">9</div>
+                        <div class="alpha">0.965</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Pedagogical Knowledge (PK)</div>
+                        <div class="items">10</div>
+                        <div class="alpha">0.972</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Pedagogical Content Knowledge (PCK)</div>
+                        <div class="items">10</div>
+                        <div class="alpha">0.960</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Technological Content Knowledge (TCK)</div>
+                        <div class="items">10</div>
+                        <div class="alpha">0.948</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Technological Pedagogical Knowledge (TPK)</div>
+                        <div class="items">8</div>
+                        <div class="alpha">0.943</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">TPACK Integration</div>
+                        <div class="items">8</div>
+                        <div class="alpha">0.959</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item" style="background: #667eea; color: white; font-weight: 700;">
+                        <div>TPACK Full Scale</div>
+                        <div>64</div>
+                        <div>0.989</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                </div>
+                
+                <div class="construct-group">
+                    <h3>Assessment Literacy (AL)</h3>
+                    <div class="construct-item header">
+                        <div>Construct</div>
+                        <div>Items</div>
+                        <div>Cronbach α</div>
+                        <div>Interpretation</div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Designing Assessments</div>
+                        <div class="items">10</div>
+                        <div class="alpha">0.985</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Administering Assessments</div>
+                        <div class="items">10</div>
+                        <div class="alpha">0.984</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item">
+                        <div class="name">Utilizing Results</div>
+                        <div class="items">11</div>
+                        <div class="alpha">0.979</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                    <div class="construct-item" style="background: #667eea; color: white; font-weight: 700;">
+                        <div>AL Full Scale</div>
+                        <div>31</div>
+                        <div>0.985</div>
+                        <div><span class="badge excellent">Excellent</span></div>
+                    </div>
+                </div>
+                
+                <div class="legend">
+                    <h4>Interpretation Guide</h4>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <span class="badge excellent">Excellent</span>
+                            <span class="range">≥ 0.90</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="badge good">Good</span>
+                            <span class="range">0.80 - 0.89</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="badge acceptable">Acceptable</span>
+                            <span class="range">0.70 - 0.79</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="demographics" class="content-panel">
+            <div class="table-container">
+                <h2>Participant Demographics</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Sex/Gender</th>
+                            <th>Age</th>
+                            <th>School Type</th>
+                            <th>Teaching Level</th>
+                            <th>Employment Status</th>
+                            <th>Experience</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>Female</td>
+                            <td>34</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>8-15 years</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Male</td>
+                            <td>36</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>8-15 years</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Female</td>
+                            <td>33</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>8-15 years</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Male</td>
+                            <td>52</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>24-30 years</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Male</td>
+                            <td>55</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>24-30 years</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>Female</td>
+                            <td>48</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>24-30 years</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>Female</td>
+                            <td>27</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>4-7 years</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>Male</td>
+                            <td>44</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>8-15 years</td>
+                        </tr>
+                        <tr>
+                            <td>9</td>
+                            <td>Female</td>
+                            <td>63</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>31+ years</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>Male</td>
+                            <td>35</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>8-15 years</td>
+                        </tr>
+                        <tr>
+                            <td>11</td>
+                            <td>Male</td>
+                            <td>30</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>8-15 years</td>
+                        </tr>
+                        <tr>
+                            <td>12</td>
+                            <td>Female</td>
+                            <td>46</td>
+                            <td>Public School</td>
+                            <td>Junior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>16-23 years</td>
+                        </tr>
+                        <tr>
+                            <td>29</td>
+                            <td>Female</td>
+                            <td>30</td>
+                            <td>Private School</td>
+                            <td>Senior High School</td>
+                            <td>Part-time</td>
+                            <td>0-3 years</td>
+                        </tr>
+                        <tr>
+                            <td>30</td>
+                            <td>Male</td>
+                            <td>26</td>
+                            <td>Private School</td>
+                            <td>Senior High School</td>
+                            <td>Permanent/Regular</td>
+                            <td>0-3 years</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="responses" class="content-panel">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Responses</h3>
+                    <div class="value">30</div>
+                    <div class="label">Complete Surveys</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Age Range</h3>
+                    <div class="value">26-63</div>
+                    <div class="label">Years</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Median Experience</h3>
+                    <div class="value">8-15</div>
+                    <div class="label">Years Teaching</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Primary Level</h3>
+                    <div class="value">93.3%</div>
+                    <div class="label">Junior High School</div>
+                </div>
+            </div>
+            
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h3>Gender Distribution</h3>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>Female</span>
+                            <span>53.3%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 53.3%;">16</div>
+                        </div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>Male</span>
+                            <span>46.7%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 46.7%;">14</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3>Employment Status</h3>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>Permanent/Regular</span>
+                            <span>93.3%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 93.3%;">28</div>
+                        </div>
+                    </div>
+                    <div class="bar">
+                        <div class="bar-label">
+                            <span>Part-time</span>
+                            <span>6.7%</span>
+                        </div>
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width: 6.7%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showTab(tabName) {
+            const panels = document.querySelectorAll('.content-panel');
+            panels.forEach(panel => panel.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
